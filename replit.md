@@ -1,10 +1,18 @@
 # Overview
 
-This is a simple quiz application built with Streamlit that presents users with multiple-choice trivia questions. The application contains a question bank covering various topics including geography, science, history, and general knowledge. Users can test their knowledge by selecting answers from provided options.
+This is an interactive quiz application built with Streamlit that presents users with multiple-choice trivia questions. The application features a comprehensive question bank covering Geography, Science, History, and General Knowledge with three difficulty levels. Users can test their knowledge, compete on a leaderboard, and even create their own custom questions.
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+# Recent Changes (December 2025)
+
+- Added quiz categories (Geography, Science, History, General Knowledge) and difficulty levels (Easy, Medium, Hard)
+- Implemented question randomization to shuffle questions each quiz attempt
+- Added timer functionality with configurable time limits (10-120 seconds per question)
+- Created PostgreSQL database for persistent leaderboard with high scores
+- Built custom quiz creation interface for adding/managing questions in the question bank
 
 # System Architecture
 
@@ -12,18 +20,16 @@ Preferred communication style: Simple, everyday language.
 
 **Framework**: Streamlit
 - **Rationale**: Streamlit provides a rapid development framework for creating interactive web applications using pure Python, eliminating the need for separate HTML/CSS/JavaScript development
-- **Approach**: Single-page application (SPA) pattern where the entire quiz interface is rendered through Streamlit's declarative UI components
+- **Approach**: Multi-page application pattern with sidebar navigation between Home, Quiz, Leaderboard, and Manage Questions pages
 - **Pros**: Fast prototyping, easy state management, built-in interactivity
 - **Cons**: Limited customization compared to traditional web frameworks, requires Python runtime
 
 ## Application Structure
 
 **Single-Module Design** (app.py)
-- **Rationale**: The application is simple enough to be contained in a single file without complex routing or multiple views
-- **Data Storage**: In-memory data structure (Python list of dictionaries) for storing quiz questions
-- **State Management**: Relies on Streamlit's session state for tracking user progress and answers
-- **Pros**: Simple to understand and maintain, no file navigation required
-- **Cons**: Not scalable for larger applications, harder to test individual components
+- **Pages**: Home, Quiz, Results, Leaderboard, Manage Questions
+- **State Management**: Streamlit session state for tracking quiz progress, answers, timer, and page navigation
+- **Data Sources**: Built-in questions (hardcoded) + Custom questions (PostgreSQL database)
 
 ## Data Model
 
@@ -31,25 +37,40 @@ Preferred communication style: Simple, everyday language.
 ```python
 {
     "question": str,
-    "options": list[str],
-    "correct": str
+    "options": list[str],  # 4 options
+    "correct": str,
+    "category": str,  # Geography, Science, History, General Knowledge
+    "difficulty": str,  # Easy, Medium, Hard
+    "custom": bool  # True if user-created
 }
 ```
-- **Rationale**: Simple dictionary structure that's easy to iterate over and extend
-- **Alternative Considered**: Database storage was likely not needed due to static question set
-- **Pros**: No external dependencies, fast access, easy to modify
-- **Cons**: Questions are hardcoded, no persistence layer for user scores
+
+**Database Tables**:
+- `leaderboard`: player_name, score, total_questions, percentage, category, difficulty, time_taken, created_at
+- `custom_questions`: question, option_a-d, correct_answer, category, difficulty, created_at
+
+## Key Features
+
+1. **Category & Difficulty Selection**: Filter questions by topic and difficulty level
+2. **Question Randomization**: Questions shuffled each quiz attempt, capped at 10 questions
+3. **Timer**: Optional per-question timer with configurable duration (10-120 seconds)
+4. **Leaderboard**: Persistent high scores sorted by percentage and completion time
+5. **Custom Questions**: Create, view, and delete user-created questions stored in database
 
 # External Dependencies
 
 ## Required Libraries
 
 - **Streamlit**: Core web application framework for building the user interface
-- **random**: Python standard library module (likely used for question shuffling or randomization)
+- **psycopg2-binary**: PostgreSQL database adapter for Python
+- **random**: Python standard library module for question shuffling
+- **time**: Python standard library module for timer functionality
 
-## Notable Absence
+## Database
 
-- No database system (questions are stored in-memory)
-- No authentication/authorization system
-- No external APIs or third-party service integrations
-- No persistent storage for user progress or scores
+- **PostgreSQL**: Persistent storage for leaderboard scores and custom questions
+- Environment variable: DATABASE_URL
+
+## Environment Variables
+
+- `DATABASE_URL`: PostgreSQL connection string (automatically configured)
